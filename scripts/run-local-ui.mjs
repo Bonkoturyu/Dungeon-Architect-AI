@@ -2,12 +2,13 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveNebiusLocalApiBase, NEBIUS_LOCAL_API_DISABLED } from './nebius-local-isolation.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const distRoot = path.join(repoRoot, 'dist');
 const host = '127.0.0.1';
-const port = Number.parseInt(process.env.DAI_LOCAL_UI_PORT ?? '8000', 10);
-const upstreamBase = process.env.DAI_LOCAL_API_BASE ?? 'https://dungeon-architect-ai.pages.dev';
+const port = Number.parseInt(process.env.DAI_NEBIUS_LOCAL_UI_PORT ?? '8011', 10);
+const upstreamBase = resolveNebiusLocalApiBase();
 
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -54,6 +55,11 @@ async function proxyApi(req, res, pathname) {
     return;
   }
 
+  if (!upstreamBase) {
+    send(res, 503, NEBIUS_LOCAL_API_DISABLED, { 'content-type': 'application/json; charset=utf-8' });
+    return;
+  }
+
   let body;
   try {
     body = await readBody(req);
@@ -67,6 +73,7 @@ async function proxyApi(req, res, pathname) {
   try {
     const upstream = await fetch(new URL(pathname, upstreamBase), {
       method: req.method,
+      redirect: 'error',
       headers: {
         'content-type': req.headers['content-type'] ?? 'application/json',
       },
@@ -143,10 +150,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(port, host, () => {
   console.log('');
-  console.log('Dungeon Architect AI - Local UI');
+  console.log('Dungeon Architect AI - Nebius Local UI');
   console.log('--------------------------------');
   console.log(`UI:       http://${host}:${port}/`);
-  console.log(`API proxy: ${upstreamBase}/api/*`);
+  console.log(upstreamBase ? `API proxy: ${upstreamBase}/api/*` : 'API proxy: disabled until dedicated local backend is configured');
   console.log('');
   console.log('Keep this window open while checking the UI.');
   console.log('Close this window when you are finished.');

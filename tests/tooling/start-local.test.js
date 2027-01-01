@@ -85,7 +85,7 @@ for (const platform of ['linux', 'win32']) {
     assert.equal(h.calls.length, 2);
     assert.equal(h.calls[0][2].detached, platform === 'linux');
     assert.ok(h.calls[0][1].includes('--strictPort'));
-    assert.deepEqual(h.calls[1][1], ['--app=http://127.0.0.1:4173/apps/editor-slice/index.html', '--user-data-dir=/tmp/dai-test-profile', '--no-first-run', '--no-default-browser-check']);
+    assert.deepEqual(h.calls[1][1], ['--app=http://127.0.0.1:4174/apps/editor-slice/index.html', '--user-data-dir=/tmp/dai-test-profile', '--no-first-run', '--no-default-browser-check']);
     assert.equal(h.calls[1][2].windowsHide, false);
     assert.equal(h.calls[1][2].detached, platform === 'linux');
     h.finish(h.children[1]);

@@ -1,5 +1,5 @@
 param(
-  [int]$Port = 8000
+  [int]$Port = 8011
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,13 +55,13 @@ if ($LASTEXITCODE -ne 0) {
   exit $LASTEXITCODE
 }
 
-$env:DAI_LOCAL_UI_PORT = "$Port"
+$env:DAI_NEBIUS_LOCAL_UI_PORT = "$Port"
 $Url = "http://127.0.0.1:$Port/"
 
 Write-Host ""
 Write-Host "[2/2] Starting local UI..."
 Write-Host "Opening: $Url" -ForegroundColor Green
-Write-Host "Generate / AI Request use the existing Cloudflare production API through a local proxy."
+Write-Host "Generate / AI Request are disabled unless DAI_NEBIUS_API_BASE is explicitly set to a dedicated loopback backend."
 Write-Host ""
 
 $server = Start-Process -FilePath "node" -ArgumentList @("scripts/run-local-ui.mjs") -PassThru -NoNewWindow
@@ -71,5 +71,5 @@ Start-Process $Url
 try {
   Wait-Process -Id $server.Id
 } finally {
-  Remove-Item Env:DAI_LOCAL_UI_PORT -ErrorAction SilentlyContinue
+  Remove-Item Env:DAI_NEBIUS_LOCAL_UI_PORT -ErrorAction SilentlyContinue
 }

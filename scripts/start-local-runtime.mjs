@@ -74,7 +74,7 @@ export async function runLocal({
   fetchImpl = fetch, logger = console, tempDir = os.tmpdir(), timeoutMs = 30_000, graceMs = 1500,
 } = {}) {
   const host = '127.0.0.1';
-  const port = 4173;
+  const port = 4174;
   const url = `http://${host}:${port}/apps/editor-slice/index.html`;
   const serverEntry = path.resolve(runtime.cwd(), 'node_modules/vite/bin/vite.js');
   const serverConfig = path.resolve(runtime.cwd(), 'scripts/start-local.config.mjs');
@@ -83,7 +83,7 @@ export async function runLocal({
   }
   const browserPath = findBrowser({ platform: runtime.platform, env: runtime.env, fileSystem });
   if (!browserPath) throw new Error('Chrome, Chromium or Edge was not found (Windows and Linux supported).');
-  const profileDir = fileSystem.mkdtempSync(path.join(tempDir, 'dungeon-architect-ai-local-'));
+  const profileDir = fileSystem.mkdtempSync(path.join(tempDir, 'dungeon-architect-ai-nebius-local-'));
   const controller = new AbortController();
   let server;
   let browser;
