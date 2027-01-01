@@ -25,7 +25,7 @@ test('routes configured cloud result without echoing the prompt or secret', asyn
   const secret = 'test-secret-do-not-leak';
   let observedKey = null;
   let observedPrompt = null;
-  const response = await handleDesignIntentRequest(request({ prompt }), { OPENAI_API_KEY: secret }, {
+  const response = await handleDesignIntentRequest(request({ prompt }), { NEBIUS_API_KEY: secret, NEBIUS_MODEL: 'test-model' }, {
     createTransport: ({ apiKey }) => {
       observedKey = apiKey;
       return async () => ({ ok: true });
@@ -35,7 +35,7 @@ test('routes configured cloud result without echoing the prompt or secret', asyn
       return {
         ok: true,
         intent: { ...DEFAULT_DESIGN_INTENT, tension: 0.8 },
-        meta: { provider: 'openai', model: 'test-model', usage: null },
+        meta: { provider: 'nebius', model: 'test-model', usage: null },
       };
     },
   });

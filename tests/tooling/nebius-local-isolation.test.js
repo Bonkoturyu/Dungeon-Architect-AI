@@ -63,7 +63,10 @@ test('actual UI proxy forwards only to explicitly selected local backend and nev
   const backendPort = await listen(backend);
   t.after(() => new Promise(resolve => backend.close(resolve)));
   const root = await launch(t,{DAI_NEBIUS_API_BASE:'http://127.0.0.1:'+backendPort});
-  const ok = await fetch(root+'/api/design-intent',{method:'POST',body:'{}'});
+  const foreign = await fetch(root+'/api/design-intent',{method:'POST',headers:{origin:'https://external.invalid'},body:'{}'});
+  assert.equal(foreign.status,403);
+  assert.equal(calls,0);
+  const ok = await fetch(root+'/api/design-intent',{method:'POST',headers:{origin:root},body:'{}'});
   assert.equal(ok.status,200);
   assert.deepEqual(await ok.json(),{ok:true});
   const blocked = await fetch(root+'/api/natural-edit',{method:'POST',body:'{}'});

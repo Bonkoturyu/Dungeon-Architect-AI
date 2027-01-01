@@ -48,7 +48,7 @@ const highConfidencePatterns = [
   ['private-key', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g],
 ];
 
-const genericSecretLiteral = /\b(OPENAI_API_KEY|CLOUDFLARE_API_TOKEN|CF_API_TOKEN)\b\s*[:=]\s*['"]([^'"]{16,})['"]/g;
+const genericSecretLiteral = /\b(NEBIUS_API_KEY|OPENAI_API_KEY|CLOUDFLARE_API_TOKEN|CF_API_TOKEN)\b\s*[:=]\s*['"]([^'"]{16,})['"]/g;
 const dummyLiteral = /^(?:test|example|placeholder|dummy|fake)[-_]/i;
 const syntheticSecretMarkers = [
   'test-secret',
@@ -136,6 +136,8 @@ walk(distDir);
 const distForbiddenFindings = [];
 const distForbiddenTerms = [
   ['openai-secret-name', 'OPENAI_API_KEY'],
+  ['nebius-secret-name', 'NEBIUS_API_KEY'],
+  ['nebius-endpoint', 'api.tokenfactory.nebius.com/v1/chat/completions'],
   ['openai-endpoint', 'api.openai.com/v1/responses'],
   ['authorization-header', 'authorization:'],
   ['bearer-header', 'Bearer '],
@@ -197,12 +199,12 @@ const functionRequest = new Request('https://example.pages.dev/api/natural-edit'
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ prompt, context }),
 });
-const functionResponse = await handleNaturalEditRequest(functionRequest, { OPENAI_API_KEY: secret }, {
+const functionResponse = await handleNaturalEditRequest(functionRequest, { NEBIUS_API_KEY: secret, NEBIUS_MODEL: 'test-model' }, {
   createTransport: () => async () => ({ ok: true }),
   generate: async () => ({
     ok: true,
     command: { type: 'move-entity', entityId: 'treasure-1', roomId: 'room-goal' },
-    meta: { provider: 'openai', model: 'test-model', usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } },
+    meta: { provider: 'nebius', model: 'test-model', usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } },
   }),
 });
 const functionResponseText = await functionResponse.text();
@@ -213,12 +215,12 @@ const designFunctionRequest = new Request('https://example.pages.dev/api/design-
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ prompt: generationPrompt }),
 });
-const designFunctionResponse = await handleDesignIntentRequest(designFunctionRequest, { OPENAI_API_KEY: secret }, {
+const designFunctionResponse = await handleDesignIntentRequest(designFunctionRequest, { NEBIUS_API_KEY: secret, NEBIUS_MODEL: 'test-model' }, {
   route: async () => ({
     status: 'success',
     selectedProvider: 'cloud',
     intent: { ...DEFAULT_DESIGN_INTENT, exploration: 0.8 },
-    meta: { provider: 'openai', model: 'test-model', usage: null },
+    meta: { provider: 'nebius', model: 'test-model', usage: null },
     attempts: [],
   }),
 });

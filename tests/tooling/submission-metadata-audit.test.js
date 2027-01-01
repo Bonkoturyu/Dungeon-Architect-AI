@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { auditSubmissionMetadata, extractSubmissionCopies } from '../../scripts/run-dai-083-submission-metadata-audit.mjs';
 
 const read = (relative) => fs.readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
-const metadata = read('docs/submission/DAI-083_DESCRIPTION_CATEGORY.md');
+const metadata = read('docs/submission/DAI-083_DESCRIPTION_CATEGORY.md').replace(/\r\n/g, '\n');
 const sources = {
   metadata,
   adr: read('docs/architecture/adr/ADR-004-FOCUS-CATEGORY-AI-3D-SCENE-GENERATION.md'),
@@ -51,4 +51,11 @@ test('required how-to content must be in the current expanded copy', () => {
 
 test('a missing current quote marker is rejected', () => {
   assert.throws(() => extractSubmissionCopies(metadata.replace('> Dungeon Architect AI helps', 'Dungeon Architect AI helps')), /plain Markdown quote/u);
+});
+
+test('submission copy audit is identical for LF and Windows CRLF checkout', () => {
+  const lf = metadata.replace(/\r\n/g, '\n');
+  const crlf = lf.replace(/\n/g, '\r\n');
+  assert.deepEqual(extractSubmissionCopies(crlf), extractSubmissionCopies(lf));
+  assert.deepEqual(auditSubmissionMetadata({...sources, metadata:crlf}), auditSubmissionMetadata({...sources, metadata:lf}));
 });

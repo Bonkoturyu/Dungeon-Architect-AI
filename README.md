@@ -6,6 +6,8 @@ Dungeon Architect AI is a browser-first dungeon-design project for **AI Builder 
 
 **Live demo:** https://dungeon-architect-ai.pages.dev/
 
+> **Nebius AI Builder Hackathon 2027 branch:** this existing public demo is the legacy version, not the Nebius submission. This branch isolates the local UI/backend and connects hosted inference to Token Factory when explicitly configured. See the [Nebius setup and acceptance record](docs/deployment/NEBIUS_2027_PROVIDER.md). No contest hosted demo or live-provider acceptance yet.
+
 ## Who it helps and what can be reused
 
 For indie level designers prototyping dungeon levels, the intended benefit is one browser workflow from a written idea to a level they can inspect, edit and playtest. Adoption and time savings have not yet been measured.
@@ -176,7 +178,7 @@ Start the local UI by double-clicking `run-ui.cmd` in the repository root (or ru
 .\run-ui.cmd
 ```
 
-`run-ui.cmd` builds the production Pages output (`npm run build:hosting`), serves it at `http://127.0.0.1:8000/` and opens the default browser. **Generate** and **AI Edit** are forwarded by a local proxy to the public demo backend (`https://dungeon-architect-ai.pages.dev`); no API key is needed or stored on the local machine. Close the console window to stop the local server.
+`run-ui.cmd` builds the production Pages output (`npm run build:hosting`), serves it at `http://127.0.0.1:8011/` and opens the default browser. On the Nebius branch, both API routes are disabled until the dedicated loopback API backend is explicitly configured. The legacy public backend is not used. See the [Nebius setup](docs/deployment/NEBIUS_2027_PROVIDER.md). Close the console window to stop the local server.
 
 For UI-only development, `npx vite --host 127.0.0.1` serves the static development surface; it does not provide the `/api/*` endpoints, so the live AI buttons do not work there.
 

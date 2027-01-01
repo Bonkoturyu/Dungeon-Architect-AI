@@ -15,3 +15,14 @@ export function resolveNebiusLocalApiBase(env = process.env) {
 export const NEBIUS_LOCAL_API_DISABLED = JSON.stringify({
   ok: false, error: { code: 'NEBIUS_LOCAL_API_NOT_CONFIGURED' },
 });
+
+
+// Only the dedicated loopback UI itself may proxy browser-originating calls.
+// Missing Origin is supported for local command-line tests. Do not trust a
+// Host header naming an external DNS alias.
+export function isNebiusUiApiRequestAllowed(headers) {
+  const host = headers?.host;
+  const origin = headers?.origin;
+  return typeof host === 'string' && /^127\.0\.0\.1:\d+$/.test(host)
+    && (origin === undefined || origin === 'http://' + host);
+}

@@ -13,6 +13,9 @@ const characterCount = (text) => Array.from(text).length;
 // Only current marked copy is eligible. Historical quoted copy must never satisfy
 // today's text/count checks just because an earlier exact string still exists.
 export function extractSubmissionCopies(metadata) {
+  // Git Windows checkouts may contain CRLF. Normalize only newline encoding,
+  // preserving the actual submission text and measured LF character counts.
+  metadata = metadata.replace(/\r\n/g, '\n');
   const historyIndex = metadata.indexOf(historicalHeading);
   const current = historyIndex < 0 ? metadata : metadata.slice(0, historyIndex);
   const copies = {};

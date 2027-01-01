@@ -47,11 +47,15 @@ test('Vite preview forwards to dedicated loopback and blocks redirect', async t 
   let calls = 0;
   const backend = await listener(t, (req,res) => {
     calls++;
+    assert.equal(req.headers.origin,undefined);
     if (req.url === '/api/natural-edit') { res.writeHead(302,{location:redirect}); res.end(); }
     else { res.writeHead(200,{'content-type':'application/json'}); res.end('{"ok":true}'); }
   });
   const root = await vite(t, { DAI_NEBIUS_API_BASE: backend });
-  const ok = await fetch(root+'/api/design-intent',{method:'POST',body:'{}'});
+  const foreign = await fetch(root+'/api/design-intent',{method:'POST',headers:{origin:'https://external.invalid'},body:'{}'});
+  assert.equal(foreign.status,403);
+  assert.equal(calls,0);
+  const ok = await fetch(root+'/api/design-intent',{method:'POST',headers:{origin:root},body:'{}'});
   assert.equal(ok.status,200);
   assert.deepEqual(await ok.json(),{ok:true});
   const blocked = await fetch(root+'/api/natural-edit',{method:'POST',body:'{}'});

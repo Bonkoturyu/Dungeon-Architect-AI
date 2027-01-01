@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveNebiusLocalApiBase, NEBIUS_LOCAL_API_DISABLED } from './nebius-local-isolation.mjs';
+import { resolveNebiusLocalApiBase, NEBIUS_LOCAL_API_DISABLED, isNebiusUiApiRequestAllowed } from './nebius-local-isolation.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const distRoot = path.join(repoRoot, 'dist');
@@ -48,6 +48,10 @@ async function readBody(req, limit = 128 * 1024) {
 }
 
 async function proxyApi(req, res, pathname) {
+  if (!isNebiusUiApiRequestAllowed(req.headers)) {
+    send(res, 403, JSON.stringify({ok:false,error:{code:'ORIGIN_NOT_ALLOWED'}}), {'content-type':'application/json; charset=utf-8'});
+    return;
+  }
   if (!['/api/design-intent', '/api/natural-edit'].includes(pathname)) {
     send(res, 404, JSON.stringify({ ok: false, error: { code: 'API_ROUTE_NOT_FOUND' } }), {
       'content-type': 'application/json; charset=utf-8',

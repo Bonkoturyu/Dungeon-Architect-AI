@@ -1,8 +1,5 @@
-import { createOpenAIHttpTransport } from '../../packages/cloud-intent/src/openai-http-transport.js';
-import {
-  DEFAULT_CLOUD_EDIT_MODEL,
-  generateOpenAIEditCommand,
-} from '../../packages/cloud-intent/src/openai-edit-command-adapter.js';
+import { createNebiusHttpTransport, getNebiusConfiguration } from '../../packages/cloud-intent/src/nebius-http-transport.js';
+import { generateNebiusEditCommand } from '../../packages/cloud-intent/src/nebius-adapters.js';
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -36,11 +33,11 @@ function providerFailureStatus(code) {
 }
 
 export async function handleNaturalEditRequest(request, env, {
-  createTransport = createOpenAIHttpTransport,
-  generate = generateOpenAIEditCommand,
+  createTransport = createNebiusHttpTransport,
+  generate = generateNebiusEditCommand,
 } = {}) {
-  const apiKey = typeof env?.OPENAI_API_KEY === 'string' ? env.OPENAI_API_KEY.trim() : '';
-  if (!apiKey) {
+  const config = getNebiusConfiguration(env);
+  if (!config) {
     return jsonResponse(503, { ok: false, error: { code: 'PROVIDER_NOT_CONFIGURED' } });
   }
 
@@ -56,12 +53,13 @@ export async function handleNaturalEditRequest(request, env, {
 
   let result;
   try {
-    const transport = createTransport({ apiKey });
+    const transport = createTransport(config);
     result = await generate(prompt, context, {
       transport,
-      model: DEFAULT_CLOUD_EDIT_MODEL,
+      model: config.model,
       reasoningEffort: 'low',
       maxOutputTokens: 512,
+      signal: request.signal,
     });
   } catch {
     return jsonResponse(502, { ok: false, error: { code: 'NATURAL_EDIT_BACKEND_ERROR' } });

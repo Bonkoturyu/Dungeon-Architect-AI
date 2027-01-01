@@ -1,7 +1,6 @@
-import { generateOpenAIRoomDesign } from '../../packages/cloud-intent/src/room-design-adapter.js';
+import { generateNebiusIntent, generateNebiusRoomDesign } from '../../packages/cloud-intent/src/nebius-adapters.js';
 import { parseFallbackRoomRequests, inferRequestedDifficulty } from '../../packages/intent/src/room-requests.js';
-import { createOpenAIHttpTransport } from '../../packages/cloud-intent/src/openai-http-transport.js';
-import { generateOpenAIIntent } from '../../packages/cloud-intent/src/cloud-intent-adapter.js';
+import { createNebiusHttpTransport, getNebiusConfiguration } from '../../packages/cloud-intent/src/nebius-http-transport.js';
 import { routeDesignIntent } from '../../packages/cloud-intent/src/intent-router.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -30,9 +29,9 @@ async function readJsonBody(request) {
 }
 
 export async function handleDesignIntentRequest(request, env, {
-  createTransport = createOpenAIHttpTransport,
-  generate = generateOpenAIIntent,
-  generateRoomDesign = generateOpenAIRoomDesign,
+  createTransport = createNebiusHttpTransport,
+  generate = generateNebiusIntent,
+  generateRoomDesign = generateNebiusRoomDesign,
   route = routeDesignIntent,
 } = {}) {
   let body;
@@ -47,12 +46,13 @@ export async function handleDesignIntentRequest(request, env, {
     return jsonResponse(400, { ok: false, error: { code: 'PROMPT_INVALID' } });
   }
 
-  const apiKey = typeof env?.OPENAI_API_KEY === 'string' ? env.OPENAI_API_KEY.trim() : '';
-  const cloudAttempt = apiKey
+  const config = getNebiusConfiguration(env);
+  const cloudAttempt = config
     ? async (inputPrompt, { signal } = {}) => {
-        const transport = createTransport({ apiKey });
+        const transport = createTransport(config);
         return (body.includeRoomRequests === true ? generateRoomDesign : generate)(inputPrompt, {
           transport,
+          model: config.model,
           reasoningEffort: 'low',
           maxOutputTokens: 4096,
           signal,
@@ -65,8 +65,8 @@ export async function handleDesignIntentRequest(request, env, {
     result = await route(prompt, {
       cloudAttempt,
       capabilities: {
-        cloudConfigured: Boolean(apiKey),
-        cloudProxyHealthy: Boolean(apiKey),
+        cloudConfigured: Boolean(config),
+        cloudProxyHealthy: Boolean(config),
         localModelCached: false,
         webgpuAvailable: false,
       },
